@@ -1,0 +1,4 @@
+requests>=2.31
+img2pdf>=0.5
+Pillow>=10.0
+playwright>=1.44

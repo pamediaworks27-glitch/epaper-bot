@@ -1,0 +1,38 @@
+{
+  "quality": "high",
+  "wait_retries": 2,
+  "wait_minutes": 15,
+  "papers": {
+    "eenadu": {
+      "label": "Eenadu",
+      "site": "https://epaper.eenadu.net",
+      "login": false,
+      "exclude": "magazine|sunday|calendar|special|supplement|metro|delhi|bangalore|bengaluru|chennai|mumbai|odisha|karnataka|tamil|vasundhara|sukhibhava|chaduvu|eetv|thursday",
+      "enabled": true,
+      "title_te": "ఈనాడు",
+      "logo": "https://epaper.eenadu.net//img/logo.png"
+    },
+    "sakshi": {
+      "label": "Sakshi",
+      "site": "https://epaper.sakshi.com",
+      "login": "optional",
+      "user_secret": "SAKSHI_USER",
+      "pass_secret": "SAKSHI_PASS",
+      "exclude": "magazine|metro|calendar|special|sakshi plus|funday|health|vrata|bangalore|chennai|delhi|maharashtra|odisha",
+      "enabled": true,
+      "title_te": "సాక్షి",
+      "logo": "https://epaper.sakshi.com//img/logo/logo.png"
+    },
+    "andhrajyothy": {
+      "label": "AndhraJyothy",
+      "site": "https://epaper.andhrajyothy.com",
+      "login": "optional",
+      "user_secret": "AJ_USER",
+      "pass_secret": "AJ_PASS",
+      "exclude": "magazine|sunday|diksuchi|editorial|navya|karnataka|tamil",
+      "enabled": true,
+      "title_te": "ఆంధ్రజ్యోతి (ABN)",
+      "logo": "https://epaper.andhrajyothy.com//img/logo/logo.png"
+    }
+  }
+}
