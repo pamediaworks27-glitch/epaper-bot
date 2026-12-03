@@ -38,17 +38,26 @@ def log(*a):
 class Site:
     """Headless browser session on one Summit-platform e-paper site."""
 
+    _pw = None  # one Playwright instance shared by all papers in this run
+
     def __init__(self, base, user=None, password=None):
         from playwright.sync_api import sync_playwright
         self.base = base.rstrip("/")
-        self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch()
-        self.ctx = self._browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 900})
-        self.page = self.ctx.new_page()
+        if Site._pw is None:
+            Site._pw = sync_playwright().start()
+        self._browser = None
         self._responses = []
-        self.page.on("response", self._responses.append)
-        if user:
-            self._login(user, password)
+        try:
+            self._browser = Site._pw.chromium.launch()
+            self.ctx = self._browser.new_context(user_agent=UA,
+                                                 viewport={"width": 1280, "height": 900})
+            self.page = self.ctx.new_page()
+            self.page.on("response", lambda r: self._responses.append(r))
+            if user:
+                self._login(user, password)
+        except Exception:
+            self.close()
+            raise
 
     # -- login
     def _click_first(self, scope, selectors, text_re):
@@ -179,16 +188,26 @@ class Site:
 
     def screenshot(self):
         try:
-            return self.page.screenshot()
+            return self.page.screenshot() if self._browser else None
         except Exception:  # noqa: BLE001
             return None
 
     def close(self):
         try:
-            self._browser.close()
-            self._pw.stop()
+            if self._browser:
+                self._browser.close()
         except Exception:  # noqa: BLE001
             pass
+        self._browser = None
+
+    @classmethod
+    def shutdown(cls):
+        try:
+            if cls._pw:
+                cls._pw.stop()
+        except Exception:  # noqa: BLE001
+            pass
+        cls._pw = None
 
 
 def _clean(s):
@@ -575,6 +594,7 @@ def main():
             traceback.print_exc()
             summary.append(f"❌ {paper.get('title_te', paper['label'])}: {e}")
 
+    Site.shutdown()
     if not summary:
         log("nothing to do")
         return
