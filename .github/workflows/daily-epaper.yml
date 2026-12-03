@@ -1,0 +1,64 @@
+name: Daily e-papers to Telegram
+
+on:
+  schedule:
+    - cron: "15 1 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date DD/MM/YYYY (empty = today)"
+        required: false
+        default: ""
+      only:
+        description: "Only these editions e.g. Guntur,Krishna (empty = all)"
+        required: false
+        default: ""
+      paper:
+        description: "Only one paper: eenadu / sakshi / andhrajyothy (empty = all)"
+        required: false
+        default: ""
+      list:
+        description: "Only list editions (send nothing)"
+        type: boolean
+        default: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Download and send (Eenadu -> Sakshi -> Andhra Jyothy)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SAKSHI_USER: ${{ secrets.SAKSHI_USER }}
+          SAKSHI_PASS: ${{ secrets.SAKSHI_PASS }}
+          AJ_USER: ${{ secrets.AJ_USER }}
+          AJ_PASS: ${{ secrets.AJ_PASS }}
+          EPAPER_DATE: ${{ github.event.inputs.date }}
+          ONLY: ${{ github.event.inputs.only }}
+          PAPER: ${{ github.event.inputs.paper }}
+          LIST: ${{ github.event.inputs.list }}
+        run: |
+          ARGS=""
+          [ -n "$PAPER" ] && ARGS="$ARGS --paper $PAPER"
+          [ -n "$ONLY" ] && ARGS="$ARGS --only $ONLY"
+          [ "$LIST" = "true" ] && ARGS="$ARGS --list"
+          python epaper.py $ARGS
+      - name: Keep PDFs for 2 days
+        if: always() && github.event.inputs.list != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdfs
+          path: out/*.pdf
+          retention-days: 2
+          if-no-files-found: ignore
